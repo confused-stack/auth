@@ -13,6 +13,6 @@ TODO:
 - [ ] Determine how to handle simultaneous authentication attempts from different browser tabs
 - [ ] Prevent Open Redirect vulns by validating `returnTo`
 - [ ] Validate `X-Original-Host` and `X-Original-URI` before constructing redirect URLs
-- [ ] Remove hardcoded `http://` scheme when reconstructing original URLs
+- [X] Remove hardcoded `http://` scheme when reconstructing original URLs
 - [ ] Ensure malformed URLs return an appropriate response
 - [X] Define which authenticated user attributes should be returned as response headers by `/check`

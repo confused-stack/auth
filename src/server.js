@@ -84,19 +84,14 @@ class Server {
 
     // == Handle the request itself
     this.app.head("/check", (req, res) => {
-      console.log(`/check: X-Original-Host: '${req.headers["x-original-host"]}'; X-Original-URI: '${req.headers["x-original-uri"]}'`);
+      console.log(`/check: X-Original-URL: ${req.headers["x-original-url"]}`);
       if (req.isAuthenticated()) {
         return res.sendStatus(200); // TODO testing needed
       } else {
-        const host = req.get("X-Original-Host");
-        const uri = req.get("X-Original-URI");
+        const original = req.get("X-Original-URL");
 
         // TODO here would be a good place to validate allowed services
-        const returnTo = new URL(uri, `http://${host}`);
-
-        if (returnTo.origin !== `http://${host}`) {
-          return res.sendStatus(400);
-        }
+        const returnTo = new URL(original);
 
         const login = new URL(`${this.config.get("AUTH_SERVICE_URL")}/login`);
         login.searchParams.set("returnTo", returnTo.href);
