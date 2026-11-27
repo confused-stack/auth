@@ -15,4 +15,4 @@ TODO:
 - [ ] Validate `X-Original-Host` and `X-Original-URI` before constructing redirect URLs
 - [ ] Remove hardcoded `http://` scheme when reconstructing original URLs
 - [ ] Ensure malformed URLs return an appropriate response
-- [ ] Define which authenticated user attributes should be returned as response headers by `/check`
+- [X] Define which authenticated user attributes should be returned as response headers by `/check`

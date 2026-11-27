@@ -6,6 +6,7 @@ const session = require("express-session");
 const SessionFileStore = require("session-file-store")(session);
 const GoogleStrategy = require("passport-google-oidc");
 const userInfo = require("./user_info.js");
+const identityHeaders = require("./identity_headers.js");
 
 module.exports =
 class Server {
@@ -78,6 +79,10 @@ class Server {
     // == Configure Express Endpoints
 
     // === HAProxy Login Check
+    // == Inject Identity response headers
+    this.app.use("/check", identityHeaders(this.config.get("AUTH_IDENTITY_HEADERS").split(",")));
+
+    // == Handle the request itself
     this.app.head("/check", (req, res) => {
       console.log(`/check: X-Original-Host: '${req.headers["x-original-host"]}'; X-Original-URI: '${req.headers["x-original-uri"]}'`);
       if (req.isAuthenticated()) {
