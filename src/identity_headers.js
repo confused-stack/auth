@@ -1,3 +1,4 @@
+const { serializeDictionary } = require("structured-headers");
 
 module.exports =
 function identityHeaders(enabledFormats) {
@@ -54,6 +55,6 @@ function authelia(userInfo) {
 function confusedStack(userInfo) {
   return {
     // TODO Serialize all 'userInfo' claims in an RFC9651 compliant structure
-    "X-User-Info": null
+    "X-User-Info": serializeDictionary(userInfo)
   };
 }
