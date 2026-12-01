@@ -8,7 +8,8 @@ const DEFAULT = {
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
   DEFAULT_REDIRECT_URL: "",
-  AUTH_SERVICE_URL: "http://auth.example.com"
+  AUTH_SERVICE_URL: "",
+  AUTH_IDENTITY_HEADERS: "confusedStack,oauth2Proxy,authelia"
 };
 
 module.exports =
