@@ -1,7 +1,7 @@
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
 const express = require("express");
-const passport = require("passport");
+const { Passport } = require("passport");
 const session = require("express-session");
 const SessionFileStore = require("session-file-store")(session);
 const GoogleStrategy = require("passport-google-oidc");
@@ -10,12 +10,13 @@ const identityHeaders = require("./identity_headers.js");
 
 module.exports =
 class Server {
-  constructor(application) {
+  constructor(application, opts = {}) {
     this.application = application;
     this.config = this.application.config;
 
     this.app = express();
-    this.passport = passport;
+    this.passport = opts.passport ?? new Passport();
+    this.strategy = opts.strategy ?? null;
     this.sessionFileStore = new SessionFileStore({
       path: path.join(this.config.get("RESOURCE_PATH"), "sessions"),
       ttl: this.config.get("SESSION_FILE_STORE_TTL")
@@ -62,19 +63,18 @@ class Server {
 
     this.app.use(this.passport.authenticate("session"));
 
-    this.passport.use(
-      "google",
-      new GoogleStrategy({
-        clientID: this.config.get("GOOGLE_CLIENT_ID"),
-        clientSecret: this.config.get("GOOGLE_CLIENT_SECRET"),
-        callbackURL: "/callback",
-        scope: ["profile", "email", "openid"]
-      },
+    const usableStrategy = this.strategy ?? new GoogleStrategy({
+      clientID: this.config.get("GOOGLE_CLIENT_ID"),
+      clientSecret: this.config.get("GOOGLE_CLIENT_SECRET"),
+      callbackURL: "/callback",
+      scope: ["profile", "email", "openid"]
+    },
     (issuer, profile, cb) => {
       const usrObj = userInfo(profile, issuer);
       return cb(null, usrObj);
-    })
-    );
+    });
+
+    this.passport.use("google", usableStrategy);
 
     // == Configure Express Endpoints
 
@@ -112,7 +112,7 @@ class Server {
       // Persist 'returnTo' before redirect
       req.session.save((err) => {
         if (err) return next(err);
-        passport.authenticate("google")(req, res, next);
+        this.passport.authenticate("google")(req, res, next);
       });
     });
 

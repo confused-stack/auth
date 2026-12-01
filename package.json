@@ -5,7 +5,7 @@
   "main": "./src/index.js",
   "scripts": {
     "start": "node .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "author": "confused-Techie",
   "license": "MIT",
@@ -16,5 +16,9 @@
     "passport-google-oidc": "^0.1.0",
     "session-file-store": "^1.5.0",
     "structured-headers": "^2.1.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "tmp": "^0.2.7"
   }
 }
