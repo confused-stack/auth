@@ -5,7 +5,7 @@ TODO:
 - [X] Find best way to retain original url intent, and apply it during callback hits
 - [ ] Determine how to support configurable authentication provider without excess dependencies
 - [X] Confirm authentication logic when creating User Object
-- [ ] Determine how to test
+- [X] Determine how to test
 - [ ] Review Passport session regeneration and determine whether to replace `keepSessionInfo` with manual handling that preserves only necessary session data
 - [X] Verify Google profile fields before accessing them
 - [ ] Validate the user's organization/domain when authentication should be restricted to a specific workspace
