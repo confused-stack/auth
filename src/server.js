@@ -90,8 +90,17 @@ class Server {
       } else {
         const original = req.get("X-Original-URL");
 
-        // TODO here would be a good place to validate allowed services
-        const returnTo = new URL(original);
+        // Here we will just validate the URL itself, later we will check if it's allowed
+        let returnTo;
+        try {
+          returnTo = new URL(original);
+        } catch(err) {
+          // URL Constructor throws if it's an invalid URL
+          return res.status(400).json({
+            error: "invalid_original_url",
+            message: `X-Original-URL must contain a valid url. '${err.toString()}'`
+          });
+        }
 
         const login = new URL(`${this.config.get("AUTH_SERVICE_URL")}/login`);
         login.searchParams.set("returnTo", returnTo.href);
@@ -102,11 +111,18 @@ class Server {
     // === Initiate Login Procedure
     this.app.get("/login", (req, res, next) => {
       const returnTo = req.query.returnTo;
-
       if (typeof returnTo === "string") {
-        // ^^ TODO Do we validate where we return to? Otherwise we get an OpenRedirect Vuln
-        req.session.returnTo = returnTo;
-        // If there's no `returnTo` available we handle that after authentication
+        // Here we only handle URL validity, not allow-ability
+        try {
+          const returnToURL = new URL(returnTo);
+          req.session.returnTo = returnToURL.href;
+        } catch(err) {
+          // URL Constructor throws if it's an invalid URL
+          return res.status(400).json({
+            error: "invalid_original_url",
+            message: `X-Original-URL must contain a valid url. '${err.toString()}'`
+          });
+        }
       }
 
       // Persist 'returnTo' before redirect
@@ -119,13 +135,13 @@ class Server {
     // === Handle login procedure response
     this.app.get(
       "/callback",
-      this.passport.authenticate("google", { failureRedirect: "/login", keepSessionInfo: true }),
+      this.passport.authenticate("google", { keepSessionInfo: true }),
       // TODO ^^ Passport removed keepSessionInfo for security reasons, a manual implementation here
       // could fix the security vuln while keeping the `returnTo` value we care about
       (req, res, next) => {
       if (req.isAuthenticated()) {
         const user = req.session.passport.user; // TODO do we maintain service access?
-        const returnTo = req.session.returnTo;
+        const returnTo = req.session.returnTo; // We validate the URL before inserting into the session, this is valid
         console.log(`/callback: Return To: '${returnTo}'; User: '${user.email}'`);
 
         delete req.session.returnTo;
@@ -141,9 +157,16 @@ class Server {
           }
         });
       } else {
-        // Why didn't the failure redirect capture this? Manually redirect
-        res.redirect("/login");
+        // Redirect failed logins to an HTML based page
+        res.redirect("/login/failed");
       }
+    });
+
+    // === Handle User Facing Pages
+    this.app.get("/login/failed", async (req, res, next) => {
+      res.set("Cache-Control", "no-store");
+
+      res.status(200).type("html").sendFile("./static/login.failed.html");
     });
 
     // === Handle clearing all current logins

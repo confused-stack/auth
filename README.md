@@ -9,10 +9,10 @@ TODO:
 - [ ] Review Passport session regeneration and determine whether to replace `keepSessionInfo` with manual handling that preserves only necessary session data
 - [X] Verify Google profile fields before accessing them
 - [ ] Validate the user's organization/domain when authentication should be restricted to a specific workspace
-- [ ] Implement graceful handling of authentication failures
+- [X] Implement graceful handling of authentication failures
 - [ ] Determine how to handle simultaneous authentication attempts from different browser tabs
 - [ ] Prevent Open Redirect vulns by validating `returnTo`
 - [X] Validate `X-Original-Host` and `X-Original-URI` before constructing redirect URLs
 - [X] Remove hardcoded `http://` scheme when reconstructing original URLs
-- [ ] Ensure malformed URLs return an appropriate response
+- [X] Ensure malformed URLs return an appropriate response
 - [X] Define which authenticated user attributes should be returned as response headers by `/check`
